@@ -1,56 +1,68 @@
-# Welcome to your Expo app 👋
+# Arus
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplikasi Android pencatat keuangan pribadi. Transaksi dari notifikasi BCA dan GoPay dicatat otomatis, lalu kamu cek dulu sebelum masuk catatan. Tunai dan transaksi lain dicatat manual. Semua data tersimpan di HP (SQLite), tanpa server.
 
-## Get started
+Stack: Expo SDK 58 (React Native 0.88, TypeScript, Expo Router), expo-sqlite, modul native Kotlin lokal untuk `NotificationListenerService`. Desain mengikuti [DESIGN.md](DESIGN.md).
 
-1. Install dependencies
+## Struktur
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+src/app/                 Layar (Expo Router)
+  (tabs)/                Beranda, Transaksi, Laporan, Pengaturan + BottomNav
+  tx/new.tsx, tx/[id]    Tambah / edit transaksi
+  review.tsx             Review transaksi otomatis (Konfirmasi / Edit / Abaikan / Jadikan transfer)
+  anggaran.tsx, akun-kategori.tsx, akun-form.tsx, export.tsx, backup.tsx, pin.tsx
+  izin-notifikasi.tsx    Penjelasan privasi + buka pengaturan akses notifikasi
+  notif-debug.tsx        Notifikasi mentah yang tertangkap, uji parser, bagikan contoh
+  onboarding.tsx         Onboarding 3 langkah
+src/theme/tokens.ts      Semua token desain (warna light/dark, tipografi, spasi, radius, bayangan)
+src/components/          Komponen UI sesuai DESIGN.md §8
+src/db/                  Skema + migrasi (PRAGMA user_version), repository, hook useQuery
+src/notif/               Registry sumber, parser per aplikasi, tebakan kategori, ingest antrean
+modules/arus-notif/      Modul Expo lokal (Kotlin): NotificationListenerService + antrean SQLite native
+plugins/withArusNotif.js Config plugin: <queries> untuk mengecek aplikasi bank/e-wallet terpasang
+scripts/test-parsers.ts  Uji parser dengan contoh notifikasi
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Cara kerja pencatatan otomatis
 
-### Other setup steps
+1. `ArusNotificationListener` (Kotlin) menerima notifikasi. Hanya paket yang dipilih pengguna yang disimpan; notifikasi aplikasi lain diabaikan tanpa dibaca isinya.
+2. Notifikasi disimpan ke antrean SQLite native (`arus_notif_queue.db`), jadi tidak hilang walau app tertutup.
+3. Saat app dibuka, kembali aktif, atau ada notifikasi baru, `processPending()` mengambil antrean, menjalankan parser sesuai paket, lalu membuat transaksi berlabel Otomatis + Perlu dicek.
+4. Pasangan dengan arah berlawanan, nominal sama, beda akun, dan waktu berdekatan (mis. debit BCA + top-up GoPay) ditandai "Duplikat?". Di Review, "Jadikan transfer" menggabungkannya jadi satu transfer.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Menambah bank / e-wallet
 
-## Learn more
+1. Tambah entri di `src/notif/sources.ts` (id, label, jenis akun, nama paket Android).
+2. Tulis `src/notif/parsers/<id>.ts` dengan `makeParser(rules)`. Lihat `bca.ts` dan `gopay.ts` sebagai contoh. Tanpa parser khusus, `genericParse` tetap mencoba menebak.
+3. Tambah nama paket ke `plugins/withArusNotif.js`.
+4. Tambah contoh notifikasi ke `scripts/test-parsers.ts`, lalu jalankan `npm run test:parsers`.
 
-To learn more about developing your project with Expo, look at the following resources:
+Nama paket aplikasi yang belum diketahui bisa dicari lewat Pengaturan → Debug notifikasi → "Tangkap semua aplikasi" (matikan lagi setelah selesai).
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Pengembangan
 
-## Join the community
+```bash
+npm install
+npx expo prebuild --platform android   # membuat folder android/ (tidak di-commit)
+npx expo run:android                   # development build ke HP/emulator
+npm run typecheck && npm run lint && npm run test:parsers
+```
 
-Join our community of developers creating universal apps.
+Butuh development build atau APK; Expo Go tidak memuat modul native notifikasi.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Di Windows, buat `android/local.properties` setelah prebuild:
+
+```
+sdk.dir=C\:\\Users\\<kamu>\\AppData\\Local\\Android\\Sdk
+cmake.dir=C\:\\Users\\<kamu>\\AppData\\Local\\Android\\Sdk\\cmake\\3.31.6
+```
+
+## Build APK release
+
+```powershell
+cd android
+.\gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
+```
+
+Hasilnya ada di `android/app/build/outputs/apk/release/app-release.apk`. Template Expo menandatangani build release dengan debug keystore; untuk distribusi jangka panjang, buat keystore sendiri dan atur `signingConfigs` (APK berikutnya harus ditandatangani dengan kunci yang sama supaya bisa di-update tanpa uninstall).

@@ -11,6 +11,9 @@ expo-env.d.ts
 
 # Native
 .kotlin/
+modules/*/android/build/
+modules/*/android/.cxx/
+.gradle/
 *.orig.*
 *.jks
 *.p8
@@ -36,8 +39,6 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
-example
-
-# generated native folders
+# generated native folders (dibuat ulang dengan `npx expo prebuild`)
 /ios
 /android
