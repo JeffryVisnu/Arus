@@ -28,6 +28,9 @@ class ArusNotificationListener : NotificationListenerService() {
 
   private fun handle(sbn: StatusBarNotification) {
     try {
+      // Pengaman: komponen ini dinonaktifkan saat sakelar mati, tapi bisa saja
+      // masih terikat sesaat sebelum sistem melepasnya.
+      if (!NotifPrefs.enabled(this)) return
       val pkg = sbn.packageName ?: return
       if (pkg == packageName) return
       val captureAll = NotifPrefs.captureAll(this)
@@ -58,7 +61,12 @@ class ArusNotificationListener : NotificationListenerService() {
         sbnKey = sbn.key
       )
       val id = NotifStore.get(this).insert(raw)
-      if (id > 0) NotifBus.listener?.invoke(id, pkg)
+      if (id > 0) {
+        NotifBus.listener?.invoke(id, pkg)
+        // Mode debug "tangkap semua" tidak memicu pemrosesan latar belakang:
+        // notifikasi aplikasi lain cukup disimpan, tidak perlu menyalakan JS.
+        if (NotifPrefs.packages(this).contains(pkg)) ArusIngestTaskService.start(this)
+      }
     } catch (e: Exception) {
       Log.w(TAG, "Gagal memproses notifikasi", e)
     }

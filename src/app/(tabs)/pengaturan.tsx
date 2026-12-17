@@ -25,6 +25,7 @@ export default function Pengaturan() {
   const watched = parseList(settings.watched_sources, DEFAULT_WATCHED);
   const lockOn = settingOn(settings, 'lock_enabled');
   const bioOn = settingOn(settings, 'lock_biometric');
+  const autoOn = !settingOn(settings, 'notif_auto_off');
   const [bioOk, setBioOk] = useState(false);
   const [themeSheet, setThemeSheet] = useState(false);
   const [sourceSheet, setSourceSheet] = useState(false);
@@ -43,11 +44,28 @@ export default function Pengaturan() {
       <Card style={{ gap: space[3] }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Txt v="heading">Akses notifikasi</Txt>
-          {perm.granted ? <Badge kind="active">Aktif</Badge> : <Badge kind="check">Mati</Badge>}
+          {!perm.granted ? <Badge kind="check">Mati</Badge> : autoOn ? <Badge kind="active">Aktif</Badge> : <Badge kind="neutral">Dijeda</Badge>}
         </View>
         <Txt v="meta" color="inkMuted">
           Arus membaca notifikasi transaksi dari bank & e-wallet yang kamu pilih untuk mencatat otomatis. Isi notifikasi lain tidak dibaca dan data tidak keluar dari HP.
         </Txt>
+        {perm.available ? (
+          <SettingRow
+            icon="bolt"
+            title="Pencatatan otomatis"
+            desc={
+              autoOn
+                ? 'Berjalan di latar belakang, juga saat Arus tertutup dan setelah HP dinyalakan ulang. Hanya bekerja sebentar saat notifikasi bank/e-wallet masuk.'
+                : 'Dijeda. Arus tidak berjalan di latar belakang dan notifikasi transaksi tidak dibaca. Catat manual selama dijeda.'
+            }
+            trailing="toggle"
+            checked={autoOn}
+            onToggle={(on) => {
+              Native.setAutoEnabled(on);
+              toggleSetting('notif_auto_off', !on);
+            }}
+          />
+        ) : null}
         {!perm.granted ? (
           <>
             <Alert tone="warning">{perm.available ? 'Transaksi baru tidak tercatat otomatis selama akses mati.' : 'Butuh APK/development build, bukan Expo Go.'}</Alert>

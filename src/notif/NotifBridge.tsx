@@ -13,13 +13,15 @@ export function NotifBridge() {
   const { settings, loading } = useSettings();
   const watched = parseList(settings.watched_sources, DEFAULT_WATCHED);
   const captureAll = settingOn(settings, 'notif_capture_all');
+  const autoOn = !settingOn(settings, 'notif_auto_off');
   const key = watched.join(',');
 
   useEffect(() => {
     if (loading || !Native.isAvailable) return;
     Native.setWatchedPackages(packagesFor(key ? key.split(',') : []));
     Native.setCaptureAll(captureAll);
-  }, [key, captureAll, loading]);
+    Native.setAutoEnabled(autoOn);
+  }, [key, captureAll, autoOn, loading]);
 
   useEffect(() => {
     if (!Native.isAvailable) return;

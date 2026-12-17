@@ -166,6 +166,7 @@ object NotifPrefs {
   private const val NAME = "arus_notif"
   private const val KEY_PACKAGES = "watched_packages"
   private const val KEY_CAPTURE_ALL = "capture_all"
+  private const val KEY_ENABLED = "auto_enabled"
 
   private fun prefs(c: Context): SharedPreferences = c.applicationContext.getSharedPreferences(NAME, Context.MODE_PRIVATE)
 
@@ -176,6 +177,14 @@ object NotifPrefs {
   fun captureAll(c: Context): Boolean = prefs(c).getBoolean(KEY_CAPTURE_ALL, false)
 
   fun setCaptureAll(c: Context, on: Boolean) = prefs(c).edit().putBoolean(KEY_CAPTURE_ALL, on).apply()
+
+  /**
+   * Sakelar utama pencatatan otomatis. Mati = layanan pembaca, penerima boot, dan
+   * pemrosesan latar belakang tidak berjalan sama sekali. Bawaan: nyala.
+   */
+  fun enabled(c: Context): Boolean = prefs(c).getBoolean(KEY_ENABLED, true)
+
+  fun setEnabled(c: Context, on: Boolean) = prefs(c).edit().putBoolean(KEY_ENABLED, on).apply()
 
   /** Bawaan sebelum JS sempat mengirim pilihan pengguna: BCA & GoPay. */
   val DEFAULT_PACKAGES = setOf("com.bca", "com.bca.mybca.omni.android", "com.gojek.gopay", "com.gojek.app")

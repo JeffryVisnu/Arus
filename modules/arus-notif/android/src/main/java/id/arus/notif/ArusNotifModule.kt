@@ -81,6 +81,33 @@ class ArusNotifModule : Module() {
       NotifPrefs.captureAll(context)
     }
 
+    /**
+     * Sakelar utama. Mati: layanan pembaca dan penerima boot dinonaktifkan di
+     * PackageManager, jadi sistem melepas ikatannya dan Arus tidak berjalan di
+     * latar belakang sama sekali. Izin akses notifikasi tetap tersimpan, jadi
+     * menyalakan lagi tidak perlu memberi izin ulang.
+     */
+    Function("setAutoEnabled") { on: Boolean ->
+      NotifPrefs.setEnabled(context, on)
+      val state = if (on) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+      val pm = context.packageManager
+      listOf(component, ComponentName(context, ArusBootReceiver::class.java)).forEach { c ->
+        if (pm.getComponentEnabledSetting(c) != state) {
+          pm.setComponentEnabledSetting(c, state, PackageManager.DONT_KILL_APP)
+        }
+      }
+      if (on) {
+        try {
+          NotificationListenerService.requestRebind(component)
+        } catch (_: Exception) {
+        }
+      }
+    }
+
+    Function("getAutoEnabled") {
+      NotifPrefs.enabled(context)
+    }
+
     Function("isPackageInstalled") { pkg: String ->
       try {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

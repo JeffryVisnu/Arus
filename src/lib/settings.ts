@@ -9,6 +9,7 @@ import { getAllSettings, setSetting } from '@/db/repo';
  * - lock_enabled: '1' (PIN wajib), lock_biometric: '1'
  * - watched_sources: JSON array id sumber notifikasi (mis. ["bca","gopay"])
  * - notif_capture_all: '1' (mode debug: simpan semua notifikasi)
+ * - notif_auto_off: '1' (pencatatan otomatis dijeda: tidak ada yang berjalan di latar belakang)
  */
 export function useSettings() {
   const { data, loading } = useQuery(getAllSettings);

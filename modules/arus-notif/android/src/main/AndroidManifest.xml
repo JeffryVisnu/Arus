@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
   <application>
     <!--
       Layanan pembaca notifikasi. Pengguna harus mengaktifkannya sendiri di
@@ -16,5 +18,23 @@
         android:name="android.service.notification.default_filter_types"
         android:value="alerting|silent" />
     </service>
+
+    <!--
+      Pemrosesan latar belakang (Headless JS). Hanya dinyalakan oleh layanan di atas
+      saat notifikasi transaksi masuk, lalu berhenti sendiri.
+    -->
+    <service
+      android:name="id.arus.notif.ArusIngestTaskService"
+      android:exported="false" />
+
+    <!-- Sambungkan ulang setelah HP dinyalakan. Dinonaktifkan saat pencatatan otomatis mati. -->
+    <receiver
+      android:name="id.arus.notif.ArusBootReceiver"
+      android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+      </intent-filter>
+    </receiver>
   </application>
 </manifest>

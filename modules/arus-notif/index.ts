@@ -27,6 +27,8 @@ interface NativeArusNotif {
   getWatchedPackages(): string[];
   setCaptureAll(on: boolean): void;
   getCaptureAll(): boolean;
+  setAutoEnabled(on: boolean): void;
+  getAutoEnabled(): boolean;
   isPackageInstalled(pkg: string): boolean;
   getPending(limit: number): Promise<RawNotif[]>;
   getRecent(limit: number): Promise<RawNotif[]>;
@@ -68,6 +70,18 @@ export function setCaptureAll(on: boolean) {
 
 export function getCaptureAll(): boolean {
   return native?.getCaptureAll() ?? false;
+}
+
+/**
+ * Sakelar utama pencatatan otomatis. Nyala: dibaca & diproses di latar belakang,
+ * juga setelah HP restart. Mati: tidak ada yang berjalan di latar belakang.
+ */
+export function setAutoEnabled(on: boolean) {
+  native?.setAutoEnabled(on);
+}
+
+export function getAutoEnabled(): boolean {
+  return native?.getAutoEnabled() ?? false;
 }
 
 export function isPackageInstalled(pkg: string): boolean {
