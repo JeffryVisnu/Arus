@@ -3,6 +3,7 @@
  * Tambahkan contoh notifikasi asli ke CASES saat memperbaiki regex.
  */
 import { parseBca } from '../src/notif/parsers/bca';
+import { parseDana } from '../src/notif/parsers/dana';
 import { parseGopay } from '../src/notif/parsers/gopay';
 import type { ParsedTx, Parser } from '../src/notif/parsers/types';
 
@@ -29,6 +30,12 @@ const CASES: [string, Parser, string | null, string, Expect][] = [
   ['GoPay terima', parseGopay, null, 'Kamu terima Rp50.000 dari Budi.', { type: 'income', amount: 50000, merchant: 'Terima dari Budi' }],
   ['GoPay kirim', parseGopay, null, 'Transfer Rp100.000 ke Rina berhasil.', { type: 'expense', amount: 100000, categoryHint: 'Kirim Uang' }],
   ['GoPay refund', parseGopay, null, 'Refund Rp15.000 sudah masuk ke GoPay kamu.', { type: 'income', amount: 15000, categoryHint: 'Refund' }],
+  // Format asli dari HP (Desember 2026)
+  ['GoPay asli: dikirim ke DANA', parseGopay, 'Transfer berhasil', 'Rp10.000 udah dikirim ke DANA DNID I TJAXXXX VISXX.', { type: 'expense', amount: 10000, transferHint: 'dana' }],
+  ['GoPay asli: menerima GoPay sebanyak', parseGopay, 'GoPay', 'Anda telah menerima GoPay sebanyak Rp10.000.', { type: 'income', amount: 10000 }],
+  ['GoPay promo transfer diabaikan', parseGopay, '🎁 Gosok kartu hadiah s.d. 100rb', 'Jeffry, makasih udah transfer! Sekarang waktunya buka hadiahmu 🎁 dan gosok kartu hadiahmu sekarang!', null],
+  ['DANA asli: top up dari GoPay', parseDana, 'DANA', 'Berhasil top up saldo Rp10.000 dari GoPay. Lihat detailnya di sini!', { type: 'income', amount: 10000, merchant: 'Top-up DANA dari GoPay', transferHint: 'gopay' }],
+  ['DANA kirim', parseDana, null, 'Kirim uang Rp25.000 ke BUDI berhasil.', { type: 'expense', amount: 25000, categoryHint: 'Kirim Uang' }],
   ['GoPay promo diabaikan', parseGopay, 'Promo spesial', 'Yuk pakai GoFood, diskon s.d. Rp20.000 hari ini.', null],
 ];
 

@@ -21,6 +21,9 @@ export function parseRupiah(s: string): number | null {
 /** Pola nominal: "Rp56.300,00", "Rp 200.000", "IDR 56,300.00" */
 export const AMOUNT = String.raw`(?:Rp\.?|IDR)\s?([\d.,]*\d)`;
 
+/** Kata penghubung opsional sebelum nominal: "sebesar Rp…", "sebanyak Rp…", "senilai Rp…". */
+export const SEB = String.raw`(?:(?:sebesar|sebanyak|senilai)\s+)?`;
+
 /** Nominal pertama dalam teks. */
 export function firstAmount(text: string): number | null {
   const m = new RegExp(AMOUNT, 'i').exec(text);

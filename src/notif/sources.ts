@@ -8,6 +8,7 @@
 import type { AccountKind } from '@/db/types';
 import { genericParse } from './parsers/engine';
 import { parseBca } from './parsers/bca';
+import { parseDana } from './parsers/dana';
 import { parseGopay } from './parsers/gopay';
 import type { Parser } from './parsers/types';
 
@@ -27,7 +28,7 @@ export const SOURCES: NotifSource[] = [
   { id: 'mandiri', label: 'Mandiri', kind: 'bank', packages: ['id.bmri.livin'], parser: genericParse, dedicated: false },
   { id: 'bri', label: 'BRI', kind: 'bank', packages: ['id.co.bri.brimo'], parser: genericParse, dedicated: false },
   { id: 'ovo', label: 'OVO', kind: 'ewallet', packages: ['ovo.id'], parser: genericParse, dedicated: false },
-  { id: 'dana', label: 'DANA', kind: 'ewallet', packages: ['id.dana'], parser: genericParse, dedicated: false },
+  { id: 'dana', label: 'DANA', kind: 'ewallet', packages: ['id.dana'], parser: parseDana, dedicated: true },
 ];
 
 export const DEFAULT_WATCHED = ['bca', 'gopay'];

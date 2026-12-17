@@ -14,7 +14,7 @@ let running: Promise<number> | null = null;
  * dengan aturan baru. Aman: notifikasi yang sudah jadi transaksi tidak disentuh,
  * dan createFromParsed menolak duplikat per native_notif_id.
  */
-const PARSER_VERSION = '2';
+const PARSER_VERSION = '3';
 
 export async function requeueIgnoredAfterParserUpdate(): Promise<void> {
   if (!Native.isAvailable) return;

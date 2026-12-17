@@ -14,10 +14,9 @@
  */
 import { END, makeParser } from './engine';
 import type { Rule } from './types';
-import { AMOUNT, parseDateTime, parseRupiah, sourceIdFromName, tidyName } from './util';
+import { AMOUNT, parseDateTime, parseRupiah, SEB, sourceIdFromName, tidyName } from './util';
 
 const A = AMOUNT;
-const SEB = String.raw`(?:sebesar\s+)?`;
 
 /**
  * Kategori Financial Diary BCA → nama kategori bawaan Arus.
