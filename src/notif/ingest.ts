@@ -1,5 +1,5 @@
 import * as Native from '../../modules/arus-notif';
-import { createAccount, createTx, findAccountBySource, findDuplicateCandidate, setDupGroup } from '@/db/repo';
+import { createAccount, createTx, findAccountBySource, findDuplicateCandidate, getSetting, setDupGroup, setSetting } from '@/db/repo';
 import { bump } from '@/db/store';
 import { db } from '@/db/client';
 import { guessCategory } from './categorize';
@@ -7,6 +7,23 @@ import { sourceForPackage } from './sources';
 import type { ParsedTx } from './parsers/types';
 
 let running: Promise<number> | null = null;
+
+/**
+ * Naikkan setiap kali aturan parser bertambah/berubah. Saat versi berubah,
+ * notifikasi yang dulu "Diabaikan" dikembalikan ke antrean supaya dicoba lagi
+ * dengan aturan baru. Aman: notifikasi yang sudah jadi transaksi tidak disentuh,
+ * dan createFromParsed menolak duplikat per native_notif_id.
+ */
+const PARSER_VERSION = '2';
+
+export async function requeueIgnoredAfterParserUpdate(): Promise<void> {
+  if (!Native.isAvailable) return;
+  if ((await getSetting('parser_version')) === PARSER_VERSION) return;
+  const rows = await Native.getRecent(500);
+  const ids = rows.filter((r) => r.status === 'ignored').map((r) => r.id);
+  if (ids.length) await Native.requeue(ids);
+  await setSetting('parser_version', PARSER_VERSION, true);
+}
 
 /**
  * Proses semua notifikasi `pending` di antrean native menjadi transaksi

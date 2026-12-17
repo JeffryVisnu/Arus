@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { AppState } from 'react-native';
 import * as Native from '../../modules/arus-notif';
 import { parseList, settingOn, useSettings } from '@/lib/settings';
-import { processPending } from './ingest';
+import { processPending, requeueIgnoredAfterParserUpdate } from './ingest';
 import { DEFAULT_WATCHED, packagesFor } from './sources';
 
 /**
@@ -23,7 +23,9 @@ export function NotifBridge() {
 
   useEffect(() => {
     if (!Native.isAvailable) return;
-    processPending();
+    requeueIgnoredAfterParserUpdate()
+      .catch(() => {})
+      .finally(() => processPending());
     const sub = Native.addNotificationListener(() => {
       processPending();
     });
