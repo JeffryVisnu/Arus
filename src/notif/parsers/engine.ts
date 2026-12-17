@@ -28,8 +28,8 @@ export function makeParser(rules: Rule[], opts: { generic?: boolean } = {}): Par
   };
 }
 
-const EXPENSE_WORDS = /\b(debit|pembayaran|bayar|membayar|pembelian|beli|transfer ke|kirim|tarik tunai|penarikan|keluar|qris|dibayar)\b/i;
-const INCOME_WORDS = /\b(kredit|masuk|menerima|diterima|terima|transfer dari|top ?-?up|refund|pengembalian|dikembalikan)\b/i;
+const EXPENSE_WORDS = /\b(debit|pengeluaran|pembayaran|bayar|membayar|pembelian|beli|transfer ke|kirim|tarik tunai|penarikan|keluar|qris|dibayar)\b/i;
+const INCOME_WORDS = /\b(kredit|pemasukan|masuk|menerima|diterima|terima|transfer dari|top ?-?up|refund|pengembalian|dikembalikan)\b/i;
 
 /** Tebakan umum untuk format yang belum punya aturan khusus. */
 export function genericParse(n: NotifInput, full = fullText(n)): ParsedTx | null {

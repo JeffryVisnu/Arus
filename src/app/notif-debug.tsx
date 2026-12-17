@@ -16,6 +16,7 @@ import { space } from '@/theme/tokens';
 
 const SAMPLES: Record<string, string[]> = {
   bca: [
+    'Financial Diary: Pengeluaran sebesar IDR 24,500.00 di kategori Perlengkapan Rumah Tangga.',
     'Transaksi Debit Rp56.300,00 di INDOMARET PT SUKABIRUS BDG pada 10/12 12:10.',
     'Transfer Rp200.000,00 ke GOPAY 0812xxxx berhasil.',
     'Transaksi Kredit Rp11.000.000,00 dari PT MAJU JAYA pada 01/12 09:00.',
